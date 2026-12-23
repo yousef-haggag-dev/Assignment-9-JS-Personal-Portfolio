@@ -9,6 +9,9 @@ var themeColorsGrid = document.getElementById("theme-colors-grid");
 var btnToTop = document.getElementById("scroll-to-top");
 var about = document.getElementById("about");
 var navLinks = document.querySelectorAll(".nav-link");
+var filterButtons = document.querySelectorAll(".portfolio-filter");
+var portfolioItems = document.querySelectorAll(".portfolio-item");
+
 
 if (localStorage.getItem("theme") === "light") {
   html.classList.remove("dark");
@@ -147,6 +150,77 @@ function setActiveLink() {
     }
   }
 }
-
 window.addEventListener("scroll", setActiveLink);
 setActiveLink();
+
+var activeClasses = ["active", "bg-linear-to-r", "from-primary", "to-secondary", "text-white"];
+var inactiveClasses = ["bg-white", "dark:bg-slate-800", "text-slate-600", "dark:text-slate-300", "border", "border-slate-300", "dark:border-slate-700", "hover:bg-slate-100", "dark:hover:bg-slate-700"];
+
+for (var i = 0; i < filterButtons.length; i++) {
+  filterButtons[i].addEventListener("click", function (e) {
+    var clickedBtn = e.currentTarget;
+    var selectedFilter = clickedBtn.getAttribute("data-filter"); 
+
+    for (var j = 0; j < filterButtons.length; j++) {
+      var btn = filterButtons[j];
+
+      if (btn === clickedBtn) {
+        btn.classList.remove(...inactiveClasses);
+        btn.classList.add(...activeClasses);
+        btn.setAttribute("aria-pressed", "true");
+      } else {
+        btn.classList.remove(...activeClasses);
+        btn.classList.add(...inactiveClasses);
+        btn.setAttribute("aria-pressed", "false");
+      }
+    }
+
+    for (var k = 0; k < portfolioItems.length; k++) {
+      var item = portfolioItems[k];
+      var itemCategory = item.getAttribute("data-category");
+
+      if (selectedFilter === "all" || itemCategory === selectedFilter) {
+        item.classList.remove("hidden");
+      } else {
+        item.classList.add("hidden");
+      }
+    }
+  });
+}
+
+
+
+
+
+
+
+
+
+
+/*
+// 2) نربط كل زرار بحدث click
+filterButtons.forEach(function (button) {
+  button.addEventListener("click", function (e) {
+    const clickedButton = e.currentTarget; // الزرار اللي اتداس عليه
+    const filter = clickedButton.dataset.filter; // قيمة data-filter
+
+    // 3) نشيل active من كل الزراير
+    filterButtons.forEach(function (btn) {
+      btn.classList.remove(...activeClasses);
+      btn.classList.add(...inactiveClasses);
+      btn.setAttribute("aria-pressed", "false");
+    });
+
+    // 4) نضيف active للزرار المختار بس
+    clickedButton.classList.remove(...inactiveClasses);
+    clickedButton.classList.add(...activeClasses);
+    clickedButton.setAttribute("aria-pressed", "true");
+
+    // 5) نعرض الكروت بتاعته ونخفي الباقي
+    portfolioItems.forEach(function (item) {
+      const isMatch = filter === "all" || item.dataset.category === filter;
+      item.classList.toggle("hidden", !isMatch);
+    });
+  });
+});
+*/
