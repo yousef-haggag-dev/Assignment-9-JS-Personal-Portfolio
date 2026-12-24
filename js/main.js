@@ -12,6 +12,11 @@ var navLinks = document.querySelectorAll(".nav-link");
 var filterButtons = document.querySelectorAll(".portfolio-filter");
 var portfolioItems = document.querySelectorAll(".portfolio-item");
 
+var carousel = document.getElementById("testimonials-carousel");
+var testimonialCards = document.querySelectorAll(".testimonial-card");
+var btnNext = document.getElementById("next-testimonial");
+var btnPrev = document.getElementById("prev-testimonial");
+var dotsContainer = document.querySelector('[aria-label="مؤشرات التوصيات"]');
 
 if (localStorage.getItem("theme") === "light") {
   html.classList.remove("dark");
@@ -153,13 +158,29 @@ function setActiveLink() {
 window.addEventListener("scroll", setActiveLink);
 setActiveLink();
 
-var activeClasses = ["active", "bg-linear-to-r", "from-primary", "to-secondary", "text-white"];
-var inactiveClasses = ["bg-white", "dark:bg-slate-800", "text-slate-600", "dark:text-slate-300", "border", "border-slate-300", "dark:border-slate-700", "hover:bg-slate-100", "dark:hover:bg-slate-700"];
+var activeClasses = [
+  "active",
+  "bg-linear-to-r",
+  "from-primary",
+  "to-secondary",
+  "text-white",
+];
+var inactiveClasses = [
+  "bg-white",
+  "dark:bg-slate-800",
+  "text-slate-600",
+  "dark:text-slate-300",
+  "border",
+  "border-slate-300",
+  "dark:border-slate-700",
+  "hover:bg-slate-100",
+  "dark:hover:bg-slate-700",
+];
 
 for (var i = 0; i < filterButtons.length; i++) {
   filterButtons[i].addEventListener("click", function (e) {
     var clickedBtn = e.currentTarget;
-    var selectedFilter = clickedBtn.getAttribute("data-filter"); 
+    var selectedFilter = clickedBtn.getAttribute("data-filter");
 
     for (var j = 0; j < filterButtons.length; j++) {
       var btn = filterButtons[j];
@@ -188,39 +209,86 @@ for (var i = 0; i < filterButtons.length; i++) {
   });
 }
 
+var currentSlide = 0;
 
+function getMaxSlide() {
+  var visibleCards = Math.round(
+    carousel.offsetWidth / testimonialCards[0].offsetWidth,
+  );
+  return testimonialCards.length - visibleCards;
+}
 
+function moveCarousel() {
+  var move = currentSlide * testimonialCards[0].offsetWidth;
+  carousel.style.transform = `translateX(${move}px)`;
 
+  var dots = dotsContainer.children;
 
+  for (var i = 0; i < dots.length; i++) {
+    if (i === currentSlide) {
+      dots[i].classList.add("bg-accent");
+      dots[i].classList.remove("bg-slate-400", "dark:bg-slate-600");
+      dots[i].setAttribute("aria-selected", "true");
+    } else {
+      dots[i].classList.remove("bg-accent");
+      dots[i].classList.add("bg-slate-400", "dark:bg-slate-600");
+      dots[i].setAttribute("aria-selected", "false");
+    }
+  }
+}
 
+function createDots() {
+  dotsContainer.innerHTML = "";
 
+  for (var i = 0; i <= getMaxSlide(); i++) {
+    var dot = document.createElement("button");
+    dot.type = "button";
+    dot.classList.add(
+      "carousel-indicator",
+      "w-3",
+      "h-3",
+      "rounded-full",
+      "cursor-pointer",
+      "transition-all",
+      "hover:scale-125",
+    );
+    dot.setAttribute("data-index", i);
+    dot.setAttribute("aria-label", "التوصية " + (i + 1));
 
-
-
-/*
-// 2) نربط كل زرار بحدث click
-filterButtons.forEach(function (button) {
-  button.addEventListener("click", function (e) {
-    const clickedButton = e.currentTarget; // الزرار اللي اتداس عليه
-    const filter = clickedButton.dataset.filter; // قيمة data-filter
-
-    // 3) نشيل active من كل الزراير
-    filterButtons.forEach(function (btn) {
-      btn.classList.remove(...activeClasses);
-      btn.classList.add(...inactiveClasses);
-      btn.setAttribute("aria-pressed", "false");
+    dot.addEventListener("click", function (e) {
+      currentSlide = Number(e.currentTarget.dataset.index);
+      moveCarousel();
     });
 
-    // 4) نضيف active للزرار المختار بس
-    clickedButton.classList.remove(...inactiveClasses);
-    clickedButton.classList.add(...activeClasses);
-    clickedButton.setAttribute("aria-pressed", "true");
+    dotsContainer.appendChild(dot);
+  }
+}
 
-    // 5) نعرض الكروت بتاعته ونخفي الباقي
-    portfolioItems.forEach(function (item) {
-      const isMatch = filter === "all" || item.dataset.category === filter;
-      item.classList.toggle("hidden", !isMatch);
-    });
-  });
+btnNext.addEventListener("click", function () {
+  if (currentSlide >= getMaxSlide()) {
+    currentSlide = 0;
+  } else {
+    currentSlide++;
+  }
+  moveCarousel();
 });
-*/
+
+btnPrev.addEventListener("click", function () {
+  if (currentSlide <= 0) {
+    currentSlide = getMaxSlide();
+  } else {
+    currentSlide--;
+  }
+  moveCarousel();
+});
+
+window.addEventListener("resize", function () {
+  if (currentSlide > getMaxSlide()) {
+    currentSlide = getMaxSlide();
+  }
+  createDots();
+  moveCarousel();
+});
+
+createDots();
+moveCarousel();
